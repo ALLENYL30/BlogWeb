@@ -12,13 +12,10 @@ const MarkdownRenderer = ({
   className = "",
 }: MarkdownRendererProps) => {
   return (
-    <div
-      className={`prose dark:prose-invert max-w-none overflow-hidden ${className}`}
-    >
+    <div className={`prose max-w-none overflow-hidden ${className}`}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
-          // Override pre and code elements to add overflow handling
           pre: (props: ComponentPropsWithoutRef<"pre">) => (
             <pre className="overflow-auto" {...props} />
           ),
