@@ -11,9 +11,9 @@ export const dynamicParams = true;
 export async function generateMetadata({
   params,
 }: {
-  params: { tag: string };
+  params: Promise<{ tag: string }>;
 }) {
-  const { tag } = params;
+  const { tag } = await params;
 
   return {
     title: `Posts tagged with "${tag}"`,
@@ -21,8 +21,8 @@ export async function generateMetadata({
   };
 }
 
-export default async function TagPage({ params }: { params: { tag: string } }) {
-  const { tag } = params;
+export default async function TagPage({ params }: { params: Promise<{ tag: string }> }) {
+  const { tag } = await params;
 
   // Fetch posts for the tag - we'll reuse the category API function for now
   // A real implementation would use a tag-specific API endpoint

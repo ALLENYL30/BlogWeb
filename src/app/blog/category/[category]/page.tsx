@@ -25,9 +25,9 @@ type PostWithContent = PostBriefDto & {
 export async function generateMetadata({
   params,
 }: {
-  params: { category: string };
+  params: Promise<{ category: string }>;
 }) {
-  const { category } = params;
+  const { category } = await params;
 
   return {
     title: `Posts in "${category}" category`,
@@ -38,9 +38,9 @@ export async function generateMetadata({
 export default async function CategoryPage({
   params,
 }: {
-  params: { category: string };
+  params: Promise<{ category: string }>;
 }) {
-  const { category } = params;
+  const { category } = await params;
 
   // Fetch posts for the category
   const postsResponse = await getPostsByCategory(category);
