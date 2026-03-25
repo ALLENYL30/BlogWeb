@@ -5,10 +5,8 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ComponentPropsWithoutRef } from "react";
 
-// Allow handling slugs not in generateStaticParams
 export const dynamicParams = true;
 
-// Set metadata for this page
 export async function generateMetadata({
   params,
 }: {
@@ -18,27 +16,21 @@ export async function generateMetadata({
   const response = await getPostByUrl(slug);
 
   if (!response.success || !response.result) {
-    return {
-      title: "Post Not Found",
-      description: "The requested blog post could not be found",
-    };
+    return { title: "Post Not Found" };
   }
 
   return {
-    title: response.result.title,
-    description: `Read about ${response.result.title} on Mono BLOG`,
+    title: `${response.result.title} | Allen's Blog`,
+    description: `Read about ${response.result.title}`,
   };
 }
 
-// Use the standard Next.js page component type
 export default async function BlogPostPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-
-  // Fetch post details
   const response = await getPostByUrl(slug);
 
   if (!response.success || !response.result) {
@@ -48,88 +40,73 @@ export default async function BlogPostPage({
   const post = response.result;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-4">
-      {/* Main content area (2/3 width on large screens) */}
-      <div className="lg:col-span-2">
-        <article className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
-          <header className="mb-6">
-            <h1 className="text-3xl font-bold mb-2 text-gray-900 dark:text-gray-100">
-              {post.title}
-            </h1>
-            <div className="text-gray-600 dark:text-gray-300 text-sm">
-              <time dateTime={post.createdAt}>
-                {new Date(post.createdAt).toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </time>
-              {post.category && (
-                <>
-                  {" in "}
-                  <span className="text-blue-600 hover:underline dark:text-blue-400 dark:hover:text-blue-300">
-                    {post.category.name}
-                  </span>
-                </>
-              )}
-            </div>
-          </header>
-
-          <div className="prose dark:prose-invert max-w-none overflow-hidden">
-            {post.html ? (
-              <div
-                dangerouslySetInnerHTML={{ __html: post.html }}
-                className="prose dark:prose-invert overflow-hidden"
-              />
-            ) : post.markdown ? (
-              <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                components={{
-                  pre: (props: ComponentPropsWithoutRef<"pre">) => (
-                    <pre className="overflow-auto" {...props} />
-                  ),
-                  code: ({
-                    inline,
-                    ...props
-                  }: { inline?: boolean } & ComponentPropsWithoutRef<"code">) =>
-                    inline ? (
-                      <code {...props} />
-                    ) : (
-                      <code
-                        className="break-words whitespace-pre-wrap"
-                        {...props}
-                      />
-                    ),
-                }}
-              >
-                {post.markdown}
-              </ReactMarkdown>
-            ) : (
-              <p>No content available for this post.</p>
+    <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-12">
+      <article>
+        <header className="mb-8">
+          <h1 className="font-[family-name:var(--font-playfair)] text-3xl md:text-4xl font-bold text-warm-body leading-tight">
+            {post.title}
+          </h1>
+          <div className="mt-3 text-warm-secondary text-sm flex items-center gap-2">
+            <time dateTime={post.createdAt}>
+              {new Date(post.createdAt).toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+              })}
+            </time>
+            {post.category && (
+              <>
+                <span>&mdash;</span>
+                <span>{post.category.name}</span>
+              </>
             )}
           </div>
+        </header>
 
-          {post.tags && post.tags.length > 0 && (
-            <div className="mt-8 pt-4 border-t border-gray-200 dark:border-gray-700">
-              <h3 className="text-sm uppercase text-gray-500 dark:text-gray-400 mb-2">
-                Tags:
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {post.tags.map((tag) => (
-                  <span
-                    key={tag.alias}
-                    className="bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200 px-2 py-1 text-sm rounded-md hover:bg-gray-200 dark:hover:bg-gray-600"
-                  >
-                    {tag.name}
-                  </span>
-                ))}
-              </div>
-            </div>
+        <div className="prose max-w-none">
+          {post.html ? (
+            <div dangerouslySetInnerHTML={{ __html: post.html }} />
+          ) : post.markdown ? (
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              components={{
+                pre: (props: ComponentPropsWithoutRef<"pre">) => (
+                  <pre className="overflow-auto" {...props} />
+                ),
+                code: ({
+                  inline,
+                  ...props
+                }: { inline?: boolean } & ComponentPropsWithoutRef<"code">) =>
+                  inline ? (
+                    <code {...props} />
+                  ) : (
+                    <code className="break-words whitespace-pre-wrap" {...props} />
+                  ),
+              }}
+            >
+              {post.markdown}
+            </ReactMarkdown>
+          ) : (
+            <p className="text-warm-secondary">No content available.</p>
           )}
-        </article>
-      </div>
+        </div>
 
-      {/* Sidebar (1/3 width on large screens) */}
+        {post.tags && post.tags.length > 0 && (
+          <div className="mt-8 pt-4 border-t border-warm-divider">
+            <div className="flex flex-wrap gap-2">
+              {post.tags.map((tag) => (
+                <span
+                  key={tag.alias}
+                  className="text-warm-secondary text-sm"
+                >
+                  #{tag.name}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+      </article>
+
       <aside>
         <Sidebar type="home" />
       </aside>
